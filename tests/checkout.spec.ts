@@ -1,16 +1,19 @@
 import { test, expect } from '@playwright/test';
 import { LoginPage } from '../pages/LoginPage';
+import { InventoryPage } from '../pages/InventoryPage';
 
 // TODO (week 1, task 3): move inventory / cart / checkout steps into page objects in pages/.
 test('standard user buys a backpack', async ({ page }) => {
   const login = new LoginPage(page);
+  const inventory = new InventoryPage(page);
   await login.open();
   await login.login('standard_user', 'secret_sauce');
 
-  await page.getByTestId('add-to-cart-sauce-labs-backpack').click();
-  await expect(page.getByTestId('shopping-cart-badge')).toHaveText('1');
+  await inventory.expectLoaded();
+  await inventory.addToCart('Sauce Labs Backpack');
+  await inventory.expectCartBadgeCount(1);
 
-  await page.getByTestId('shopping-cart-link').click();
+  await inventory.openCart();
   await expect(page.getByTestId('title')).toHaveText('Your Cart');
   await expect(page).toHaveURL(/cart\.html/);
 
